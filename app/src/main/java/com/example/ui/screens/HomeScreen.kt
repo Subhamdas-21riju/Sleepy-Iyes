@@ -1,7 +1,6 @@
 package com.example.ui.screens
 
 import androidx.compose.animation.AnimatedVisibility
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -14,32 +13,40 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.GraphicEq
 import androidx.compose.material.icons.rounded.HealthAndSafety
+import androidx.compose.material.icons.rounded.MicNone
 import androidx.compose.material.icons.rounded.Sensors
-import androidx.compose.material.icons.rounded.VerifiedUser
-import androidx.compose.material.icons.rounded.WarningAmber
-import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.AssistChip
+import androidx.compose.material3.AssistChipDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.LinearProgressIndicator
+import androidx.compose.material3.ListItem
+import androidx.compose.material3.ListItemDefaults
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.TopAppBar
+import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalInspectionMode
 import androidx.compose.ui.platform.testTag
@@ -57,18 +64,11 @@ import com.example.ui.components.LiveAcousticMonitorBar
 import com.example.ui.components.ModeSegmentedPill
 import com.example.ui.components.TrackingHeroButton
 import com.example.ui.theme.JetBrainsMonoFamily
-import com.example.ui.theme.NocturneBackground
-import com.example.ui.theme.NocturneOutline
-import com.example.ui.theme.NocturneSurface
-import com.example.ui.theme.NocturneSurfaceElevated
-import com.example.ui.theme.NocturneTextPrimary
-import com.example.ui.theme.NocturneTextSecondary
-import com.example.ui.theme.StageAwakeColor
-import com.example.ui.theme.StageDeepColor
 import com.example.ui.theme.StageRemColor
 import com.example.ui.theme.stageColor
 import java.util.Locale
 
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun HomeScreen(
   uiState: SleepUiState,
@@ -83,286 +83,333 @@ fun HomeScreen(
   val isTrackingOrMonitoring =
     telemetry.trackingState == TrackingState.TRACKING ||
       telemetry.trackingState == TrackingState.MONITORING_FOR_SLEEP
+  val scrollBehavior = TopAppBarDefaults.pinnedScrollBehavior()
 
-  Box(
-    modifier = modifier.fillMaxSize().background(NocturneBackground),
-    contentAlignment = Alignment.TopCenter,
-  ) {
-    Column(
-      modifier =
-        Modifier
-          .widthIn(max = 600.dp)
-          .fillMaxWidth()
-          .verticalScroll(rememberScrollState())
-          .padding(horizontal = 20.dp, vertical = 16.dp),
-      verticalArrangement = Arrangement.spacedBy(16.dp),
-    ) {
-      // Hero Status Card with serene night horizon backdrop
-      Card(
-        shape = MaterialTheme.shapes.large,
-        colors = CardDefaults.cardColors(containerColor = NocturneSurface),
-        border = BorderStroke(1.dp, NocturneOutline),
-        modifier = Modifier.fillMaxWidth(),
-      ) {
-        Box(modifier = Modifier.fillMaxWidth()) {
-          val previewPainter =
-            if (LocalInspectionMode.current) {
-              painterResource(R.drawable.img_night_horizon_1798615702650)
-            } else {
-              null
-            }
-
-          AsyncImage(
-            model = R.drawable.img_night_horizon_1798615702650,
-            contentDescription = "Night horizon ambient artwork",
-            placeholder = previewPainter,
-            error = previewPainter,
-            contentScale = ContentScale.Crop,
-            modifier = Modifier.fillMaxWidth().aspectRatio(16f / 7.5f),
-          )
-
-          // Gradient fade into card surface for crisp high-contrast typography
-          Box(
-            modifier =
-              Modifier
-                .matchParentSize()
-                .background(
-                  Brush.verticalGradient(
-                    colors =
-                      listOf(
-                        NocturneBackground.copy(alpha = 0.25f),
-                        NocturneSurface.copy(alpha = 0.96f),
-                      )
-                  )
-                )
-          )
-
-          Column(
-            modifier = Modifier.fillMaxWidth().padding(20.dp),
-            verticalArrangement = Arrangement.spacedBy(10.dp),
-          ) {
-            Row(
-              modifier = Modifier.fillMaxWidth(),
-              horizontalArrangement = Arrangement.SpaceBetween,
-              verticalAlignment = Alignment.CenterVertically,
-            ) {
-              Text(
-                text = "NOCTURNE SLEEP",
-                style = MaterialTheme.typography.labelSmall,
-                color = StageRemColor,
-              )
-              StatusPill(trackingState = telemetry.trackingState)
-            }
-
+  Scaffold(
+    modifier = modifier.fillMaxSize().nestedScroll(scrollBehavior.nestedScrollConnection),
+    containerColor = MaterialTheme.colorScheme.background,
+    contentWindowInsets = androidx.compose.foundation.layout.WindowInsets(0, 0, 0, 0),
+    topBar = {
+      TopAppBar(
+        windowInsets = androidx.compose.foundation.layout.WindowInsets(0, 0, 0, 0),
+        title = {
+          Column {
             Text(
-              text =
-                when (telemetry.trackingState) {
-                  TrackingState.IDLE -> "Ready for Tonight"
-                  TrackingState.MONITORING_FOR_SLEEP -> "Listening for Sleep Onset"
-                  TrackingState.TRACKING -> formatElapsedTime(telemetry.elapsedSeconds)
-                  TrackingState.SYNCING -> "Syncing Session..."
-                },
-              style =
-                MaterialTheme.typography.displayLarge.copy(
-                  fontFamily =
-                    if (telemetry.trackingState == TrackingState.TRACKING) {
-                      JetBrainsMonoFamily
-                    } else {
-                      MaterialTheme.typography.displayLarge.fontFamily
-                    }
-                ),
-              color = NocturneTextPrimary,
+              text = "Nocturne",
+              style = MaterialTheme.typography.headlineMedium,
             )
-
             Text(
-              text =
-                when (telemetry.trackingState) {
-                  TrackingState.IDLE ->
-                    if (uiState.settings.trackingMode == TrackingMode.AUTO) {
-                      "Auto Mode armed: begins recording after 10m of bedtime stillness."
-                    } else {
-                      "Manual Mode ready: tap Start Sleep when you get into bed."
-                    }
-                  TrackingState.MONITORING_FOR_SLEEP ->
-                    "Stillness progress: ${telemetry.stillnessMinutesProgress}/${SleepStageClassifier.AUTO_START_STILLNESS_MINUTES} min (bedtime 8 PM–6 AM)"
-                  TrackingState.TRACKING -> {
-                    val stage = telemetry.currentEstimatedStage?.label ?: "Light"
-                    "Current stage: $stage • ${telemetry.snoreBurstCount} snore bursts • ${telemetry.liveBlocks.size} stage blocks"
-                  }
-                  TrackingState.SYNCING ->
-                    "Merging sleep stages and writing SleepSessionRecord to Health Connect..."
-                },
+              text = telemetry.trackingState.label,
               style = MaterialTheme.typography.bodyMedium,
-              color = NocturneTextSecondary,
+              color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
-
-            AnimatedVisibility(
-              visible = telemetry.trackingState == TrackingState.MONITORING_FOR_SLEEP
-            ) {
-              LinearProgressIndicator(
-                progress = {
-                  (telemetry.stillnessMinutesProgress.toFloat() /
-                      SleepStageClassifier.AUTO_START_STILLNESS_MINUTES.toFloat())
-                    .coerceIn(0f, 1f)
-                },
-                color = StageRemColor,
-                trackColor = NocturneSurfaceElevated,
-                modifier = Modifier.fillMaxWidth().height(6.dp).clip(RoundedCornerShape(4.dp)),
-              )
-            }
-
-            AnimatedVisibility(
-              visible =
-                telemetry.trackingState == TrackingState.TRACKING &&
-                  telemetry.sustainedMovementMinutesProgress > 0
-            ) {
-              Text(
-                text =
-                  "Wake-up detected (${telemetry.sustainedMovementMinutesProgress}/${SleepStageClassifier.AUTO_STOP_MOVEMENT_MINUTES} min movement before Auto-Stop)",
-                style = MaterialTheme.typography.labelSmall,
-                color = StageAwakeColor,
-              )
-            }
           }
-        }
-      }
-
-      // Permission readiness banners (Mic & Health Connect)
-      if (!hasAudioPermission) {
-        PermissionCalloutCard(
-          title = "Microphone Permission Needed",
-          description =
-            "Required for real-time acoustic sleep stage fusion (nothing is recorded or saved).",
-          buttonLabel = "Grant Mic Access",
-          accentColor = StageAwakeColor,
-          onClick = onRequestAudioPermission,
-          testTag = "grant_mic_button",
-        )
-      }
-
-      if (
-        uiState.healthConnectStatus.availability == HealthConnectAvailability.AVAILABLE &&
-          !uiState.healthConnectStatus.hasSleepPermissions
-      ) {
-        PermissionCalloutCard(
-          title = "Connect Google Health Connect",
-          description =
-            "Allow Nocturne to read your sleep history and save overnight sleep stages.",
-          buttonLabel = "Grant Health Access",
-          accentColor = StageRemColor,
-          onClick = onRequestHealthConnectPermissions,
-          testTag = "grant_hc_button",
-        )
-      }
-
-      // Central Hero Circular Start/Stop Button + Mode Toggle
+        },
+        actions = {
+          val hcConnected =
+            uiState.healthConnectStatus.availability == HealthConnectAvailability.AVAILABLE &&
+              uiState.healthConnectStatus.hasSleepPermissions
+          AssistChip(
+            onClick = {
+              if (!hcConnected) onRequestHealthConnectPermissions()
+            },
+            label = {
+              Text(
+                text = if (hcConnected) "Health Synced" else "Connect Health",
+                style = MaterialTheme.typography.labelMedium,
+              )
+            },
+            leadingIcon = {
+              Icon(
+                imageVector = Icons.Rounded.HealthAndSafety,
+                contentDescription = null,
+                modifier = Modifier.size(AssistChipDefaults.IconSize),
+              )
+            },
+            colors =
+              AssistChipDefaults.assistChipColors(
+                containerColor =
+                  if (hcConnected) MaterialTheme.colorScheme.secondaryContainer
+                  else MaterialTheme.colorScheme.surfaceContainerHigh,
+                labelColor =
+                  if (hcConnected) MaterialTheme.colorScheme.onSecondaryContainer
+                  else MaterialTheme.colorScheme.onSurfaceVariant,
+                leadingIconContentColor =
+                  if (hcConnected) MaterialTheme.colorScheme.onSecondaryContainer
+                  else MaterialTheme.colorScheme.primary,
+              ),
+            border = null,
+            modifier = Modifier.padding(end = 12.dp),
+          )
+        },
+        colors =
+          TopAppBarDefaults.topAppBarColors(
+            containerColor = MaterialTheme.colorScheme.background,
+            scrolledContainerColor = MaterialTheme.colorScheme.surfaceContainerLow,
+          ),
+        scrollBehavior = scrollBehavior,
+      )
+    },
+  ) { innerPadding ->
+    Box(
+      modifier = Modifier.fillMaxSize().padding(innerPadding),
+      contentAlignment = Alignment.TopCenter,
+    ) {
       Column(
-        modifier = Modifier.fillMaxWidth(),
-        horizontalAlignment = Alignment.CenterHorizontally,
+        modifier =
+          Modifier
+            .widthIn(max = 600.dp)
+            .fillMaxWidth()
+            .verticalScroll(rememberScrollState())
+            .padding(horizontal = 16.dp, vertical = 12.dp),
         verticalArrangement = Arrangement.spacedBy(16.dp),
       ) {
-        TrackingHeroButton(
-          trackingState = telemetry.trackingState,
-          trackingMode = uiState.settings.trackingMode,
-          onClick = onToggleTracking,
-        )
+        // Borderless Material 3 Tonal Hero Card
+        Card(
+          shape = MaterialTheme.shapes.extraLarge,
+          colors =
+            CardDefaults.cardColors(
+              containerColor = MaterialTheme.colorScheme.surfaceContainer
+            ),
+          modifier = Modifier.fillMaxWidth(),
+        ) {
+          Box(modifier = Modifier.fillMaxWidth()) {
+            val previewPainter =
+              if (LocalInspectionMode.current) {
+                painterResource(R.drawable.img_night_horizon_1798615702650)
+              } else {
+                null
+              }
 
-        ModeSegmentedPill(
-          selectedMode = uiState.settings.trackingMode,
-          enabled = !isTrackingOrMonitoring && telemetry.trackingState != TrackingState.SYNCING,
-          onModeSelected = onModeSelected,
-        )
-      }
-
-      // Live Acoustic Monitor Card
-      Card(
-        shape = MaterialTheme.shapes.medium,
-        colors = CardDefaults.cardColors(containerColor = NocturneSurface),
-        border = BorderStroke(1.dp, NocturneOutline),
-        modifier = Modifier.fillMaxWidth(),
-      ) {
-        Column(modifier = Modifier.padding(18.dp)) {
-          LiveAcousticMonitorBar(
-            noiseFloorNormalized = telemetry.noiseFloorNormalized,
-            currentAudioNormalized = telemetry.currentAudioNormalized,
-            noiseFloorDbfs = telemetry.noiseFloorDbfs,
-            currentAudioDbfs = telemetry.currentAudioDbfs,
-            isBurstDetected = telemetry.isBurstDetected,
-            lastSoundKind = telemetry.lastSoundKind,
-            isActive = isTrackingOrMonitoring,
-          )
-
-          Spacer(modifier = Modifier.height(14.dp))
-
-          // Sensor Fusion Live Readout Chips
-          Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.spacedBy(10.dp),
-          ) {
-            MetricMiniTile(
-              icon = Icons.Rounded.Sensors,
-              label = "Motion Delta",
-              value =
-                if (isTrackingOrMonitoring) {
-                  String.format(Locale.US, "%.2f m/s²", telemetry.movementMagnitudeDelta)
-                } else {
-                  "0.00 m/s²"
-                },
-              accent =
-                telemetry.currentEstimatedStage?.stageColor() ?: StageDeepColor,
-              modifier = Modifier.weight(1f),
+            AsyncImage(
+              model = R.drawable.img_night_horizon_1798615702650,
+              contentDescription = "Night horizon ambient artwork",
+              placeholder = previewPainter,
+              error = previewPainter,
+              contentScale = ContentScale.Crop,
+              alpha = 0.45f,
+              modifier = Modifier.fillMaxWidth().aspectRatio(16f / 6.5f),
             )
-            MetricMiniTile(
-              icon = Icons.Rounded.GraphicEq,
-              label = "Sound Spikes",
-              value = "${telemetry.burstCount} (${telemetry.snoreBurstCount} snore)",
-              accent = StageRemColor,
-              modifier = Modifier.weight(1f),
+
+            Box(
+              modifier =
+                Modifier
+                  .matchParentSize()
+                  .background(
+                    Brush.verticalGradient(
+                      colors =
+                        listOf(
+                          Color.Transparent,
+                          MaterialTheme.colorScheme.surfaceContainer,
+                        )
+                    )
+                  )
             )
+
+            Column(
+              modifier = Modifier.fillMaxWidth().padding(22.dp),
+              verticalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
+              Surface(
+                color = MaterialTheme.colorScheme.primaryContainer,
+                contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
+                shape = RoundedCornerShape(50),
+              ) {
+                Text(
+                  text =
+                    when (telemetry.trackingState) {
+                      TrackingState.IDLE ->
+                        if (uiState.settings.trackingMode == TrackingMode.AUTO) "Auto Armed"
+                        else "Manual Mode"
+                      TrackingState.MONITORING_FOR_SLEEP -> "Detecting Sleep Onset"
+                      TrackingState.TRACKING ->
+                        "Stage: ${telemetry.currentEstimatedStage?.label ?: "Light"}"
+                      TrackingState.SYNCING -> "Syncing to Health Connect"
+                    },
+                  style = MaterialTheme.typography.labelMedium,
+                  modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp),
+                )
+              }
+
+              Text(
+                text =
+                  when (telemetry.trackingState) {
+                    TrackingState.IDLE -> "Ready for Tonight"
+                    TrackingState.MONITORING_FOR_SLEEP -> "Listening..."
+                    TrackingState.TRACKING -> formatElapsedTime(telemetry.elapsedSeconds)
+                    TrackingState.SYNCING -> "Saving Session"
+                  },
+                style =
+                  MaterialTheme.typography.displayLarge.copy(
+                    fontFamily =
+                      if (telemetry.trackingState == TrackingState.TRACKING) {
+                        JetBrainsMonoFamily
+                      } else {
+                        MaterialTheme.typography.displayLarge.fontFamily
+                      }
+                  ),
+                color = MaterialTheme.colorScheme.onSurface,
+              )
+
+              Text(
+                text =
+                  when (telemetry.trackingState) {
+                    TrackingState.IDLE ->
+                      if (uiState.settings.trackingMode == TrackingMode.AUTO) {
+                        "Starts automatically after 10 minutes of stillness during bedtime."
+                      } else {
+                        "Tap Start Sleep below when you are ready to rest."
+                      }
+                    TrackingState.MONITORING_FOR_SLEEP ->
+                      "Stillness: ${telemetry.stillnessMinutesProgress}/${SleepStageClassifier.AUTO_START_STILLNESS_MINUTES} min (bedtime 8 PM–6 AM)"
+                    TrackingState.TRACKING ->
+                      "${telemetry.snoreBurstCount} snore bursts · ${telemetry.liveBlocks.size} sleep stage blocks"
+                    TrackingState.SYNCING ->
+                      "Merging consecutive stages and writing to Health Connect..."
+                  },
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+              )
+
+              AnimatedVisibility(
+                visible = telemetry.trackingState == TrackingState.MONITORING_FOR_SLEEP
+              ) {
+                LinearProgressIndicator(
+                  progress = {
+                    (telemetry.stillnessMinutesProgress.toFloat() /
+                        SleepStageClassifier.AUTO_START_STILLNESS_MINUTES.toFloat())
+                      .coerceIn(0f, 1f)
+                  },
+                  strokeCap = StrokeCap.Round,
+                  color = MaterialTheme.colorScheme.primary,
+                  trackColor = MaterialTheme.colorScheme.surfaceContainerHighest,
+                  modifier = Modifier.fillMaxWidth().padding(top = 6.dp).height(8.dp),
+                )
+              }
+
+              AnimatedVisibility(
+                visible =
+                  telemetry.trackingState == TrackingState.TRACKING &&
+                    telemetry.sustainedMovementMinutesProgress > 0
+              ) {
+                Text(
+                  text =
+                    "Wake-up movement detected (${telemetry.sustainedMovementMinutesProgress}/${SleepStageClassifier.AUTO_STOP_MOVEMENT_MINUTES} min)",
+                  style = MaterialTheme.typography.labelMedium,
+                  color = MaterialTheme.colorScheme.tertiary,
+                )
+              }
+            }
           }
         }
+
+        // Permission callouts styled with M3 ListItem inside tonal Cards
+        if (!hasAudioPermission) {
+          PermissionListCard(
+            icon = Icons.Rounded.MicNone,
+            title = "Microphone access needed",
+            subtitle = "Real-time acoustic analysis only. No audio is saved.",
+            actionText = "Allow",
+            containerColor = MaterialTheme.colorScheme.tertiaryContainer,
+            contentColor = MaterialTheme.colorScheme.onTertiaryContainer,
+            onClick = onRequestAudioPermission,
+            testTag = "grant_mic_button",
+          )
+        }
+
+        if (
+          uiState.healthConnectStatus.availability == HealthConnectAvailability.AVAILABLE &&
+            !uiState.healthConnectStatus.hasSleepPermissions
+        ) {
+          PermissionListCard(
+            icon = Icons.Rounded.HealthAndSafety,
+            title = "Enable Health Connect sync",
+            subtitle = "Read & write your sleep stages automatically.",
+            actionText = "Grant",
+            containerColor = MaterialTheme.colorScheme.secondaryContainer,
+            contentColor = MaterialTheme.colorScheme.onSecondaryContainer,
+            onClick = onRequestHealthConnectPermissions,
+            testTag = "grant_hc_button",
+          )
+        }
+
+        // Expressive M3 Hero Button + Official SingleChoiceSegmentedButtonRow
+        Column(
+          modifier = Modifier.fillMaxWidth(),
+          horizontalAlignment = Alignment.CenterHorizontally,
+          verticalArrangement = Arrangement.spacedBy(16.dp),
+        ) {
+          TrackingHeroButton(
+            trackingState = telemetry.trackingState,
+            trackingMode = uiState.settings.trackingMode,
+            onClick = onToggleTracking,
+          )
+
+          ModeSegmentedPill(
+            selectedMode = uiState.settings.trackingMode,
+            enabled = !isTrackingOrMonitoring && telemetry.trackingState != TrackingState.SYNCING,
+            onModeSelected = onModeSelected,
+          )
+        }
+
+        // Live Acoustic & Motion Sensor Fusion Card
+        Card(
+          shape = MaterialTheme.shapes.large,
+          colors =
+            CardDefaults.cardColors(
+              containerColor = MaterialTheme.colorScheme.surfaceContainer
+            ),
+          modifier = Modifier.fillMaxWidth(),
+        ) {
+          Column(modifier = Modifier.padding(20.dp)) {
+            LiveAcousticMonitorBar(
+              noiseFloorNormalized = telemetry.noiseFloorNormalized,
+              currentAudioNormalized = telemetry.currentAudioNormalized,
+              noiseFloorDbfs = telemetry.noiseFloorDbfs,
+              currentAudioDbfs = telemetry.currentAudioDbfs,
+              isBurstDetected = telemetry.isBurstDetected,
+              lastSoundKind = telemetry.lastSoundKind,
+              isActive = isTrackingOrMonitoring,
+            )
+
+            Spacer(modifier = Modifier.height(16.dp))
+
+            Row(
+              modifier = Modifier.fillMaxWidth(),
+              horizontalArrangement = Arrangement.spacedBy(12.dp),
+            ) {
+              TonalMetricTile(
+                icon = Icons.Rounded.Sensors,
+                label = "Motion Delta",
+                value =
+                  if (isTrackingOrMonitoring) {
+                    String.format(Locale.US, "%.2f m/s²", telemetry.movementMagnitudeDelta)
+                  } else {
+                    "0.00 m/s²"
+                  },
+                accent = telemetry.currentEstimatedStage?.stageColor()
+                  ?: MaterialTheme.colorScheme.primary,
+                modifier = Modifier.weight(1f),
+              )
+              TonalMetricTile(
+                icon = Icons.Rounded.GraphicEq,
+                label = "Sound Spikes",
+                value = "${telemetry.burstCount} · ${telemetry.snoreBurstCount} snore",
+                accent = StageRemColor,
+                modifier = Modifier.weight(1f),
+              )
+            }
+          }
+        }
+
+        Spacer(modifier = Modifier.height(8.dp))
       }
-
-      Spacer(modifier = Modifier.height(8.dp))
     }
   }
 }
 
 @Composable
-private fun StatusPill(trackingState: TrackingState) {
-  val dotColor =
-    when (trackingState) {
-      TrackingState.IDLE -> NocturneTextSecondary
-      TrackingState.MONITORING_FOR_SLEEP -> StageDeepColor
-      TrackingState.TRACKING -> StageRemColor
-      TrackingState.SYNCING -> StageAwakeColor
-    }
-  Surface(
-    color = dotColor.copy(alpha = 0.18f),
-    shape = RoundedCornerShape(50),
-  ) {
-    Row(
-      modifier = Modifier.padding(horizontal = 10.dp, vertical = 5.dp),
-      verticalAlignment = Alignment.CenterVertically,
-      horizontalArrangement = Arrangement.spacedBy(6.dp),
-    ) {
-      Icon(
-        imageVector = Icons.Rounded.VerifiedUser,
-        contentDescription = null,
-        tint = dotColor,
-        modifier = Modifier.size(14.dp),
-      )
-      Text(
-        text = trackingState.label,
-        style = MaterialTheme.typography.labelSmall,
-        color = dotColor,
-      )
-    }
-  }
-}
-
-@Composable
-private fun MetricMiniTile(
+private fun TonalMetricTile(
   icon: androidx.compose.ui.graphics.vector.ImageVector,
   label: String,
   value: String,
@@ -370,31 +417,39 @@ private fun MetricMiniTile(
   modifier: Modifier = Modifier,
 ) {
   Surface(
-    color = NocturneSurfaceElevated,
-    shape = MaterialTheme.shapes.small,
+    color = MaterialTheme.colorScheme.surfaceContainerHigh,
+    shape = MaterialTheme.shapes.medium,
     modifier = modifier,
   ) {
     Row(
-      modifier = Modifier.padding(12.dp),
+      modifier = Modifier.padding(14.dp),
       verticalAlignment = Alignment.CenterVertically,
       horizontalArrangement = Arrangement.spacedBy(10.dp),
     ) {
-      Icon(
-        imageVector = icon,
-        contentDescription = null,
-        tint = accent,
-        modifier = Modifier.size(20.dp),
-      )
+      Surface(
+        color = accent.copy(alpha = 0.16f),
+        shape = CircleShape,
+        modifier = Modifier.size(34.dp),
+      ) {
+        Box(contentAlignment = Alignment.Center) {
+          Icon(
+            imageVector = icon,
+            contentDescription = null,
+            tint = accent,
+            modifier = Modifier.size(18.dp),
+          )
+        }
+      }
       Column {
         Text(
           text = label,
           style = MaterialTheme.typography.bodyMedium,
-          color = NocturneTextSecondary,
+          color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
         Text(
           text = value,
           style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.SemiBold),
-          color = NocturneTextPrimary,
+          color = MaterialTheme.colorScheme.onSurface,
         )
       }
     }
@@ -402,58 +457,51 @@ private fun MetricMiniTile(
 }
 
 @Composable
-private fun PermissionCalloutCard(
+private fun PermissionListCard(
+  icon: androidx.compose.ui.graphics.vector.ImageVector,
   title: String,
-  description: String,
-  buttonLabel: String,
-  accentColor: Color,
+  subtitle: String,
+  actionText: String,
+  containerColor: Color,
+  contentColor: Color,
   onClick: () -> Unit,
   testTag: String,
 ) {
   Card(
-    shape = MaterialTheme.shapes.medium,
-    colors = CardDefaults.cardColors(containerColor = NocturneSurface),
-    border = BorderStroke(1.dp, accentColor.copy(alpha = 0.45f)),
+    shape = MaterialTheme.shapes.large,
+    colors = CardDefaults.cardColors(containerColor = containerColor),
     modifier = Modifier.fillMaxWidth(),
   ) {
-    Row(
-      modifier = Modifier.fillMaxWidth().padding(16.dp),
-      verticalAlignment = Alignment.CenterVertically,
-      horizontalArrangement = Arrangement.spacedBy(12.dp),
-    ) {
-      Icon(
-        imageVector =
-          if (accentColor == StageAwakeColor) Icons.Rounded.WarningAmber
-          else Icons.Rounded.HealthAndSafety,
-        contentDescription = null,
-        tint = accentColor,
-        modifier = Modifier.size(28.dp),
-      )
-      Column(modifier = Modifier.weight(1f)) {
-        Text(
-          text = title,
-          style = MaterialTheme.typography.titleMedium,
-          color = NocturneTextPrimary,
+    ListItem(
+      colors =
+        ListItemDefaults.colors(
+          containerColor = Color.Transparent,
+          headlineColor = contentColor,
+          supportingColor = contentColor.copy(alpha = 0.85f),
+          leadingIconColor = contentColor,
+        ),
+      leadingContent = {
+        Icon(
+          imageVector = icon,
+          contentDescription = null,
+          modifier = Modifier.size(24.dp),
         )
-        Text(
-          text = description,
-          style = MaterialTheme.typography.bodyMedium,
-          color = NocturneTextSecondary,
-        )
-        Spacer(modifier = Modifier.height(10.dp))
+      },
+      headlineContent = {
+        Text(text = title, style = MaterialTheme.typography.titleMedium)
+      },
+      supportingContent = {
+        Text(text = subtitle, style = MaterialTheme.typography.bodyMedium)
+      },
+      trailingContent = {
         FilledTonalButton(
           onClick = onClick,
-          colors =
-            ButtonDefaults.filledTonalButtonColors(
-              containerColor = accentColor.copy(alpha = 0.2f),
-              contentColor = accentColor,
-            ),
           modifier = Modifier.testTag(testTag),
         ) {
-          Text(buttonLabel)
+          Text(actionText)
         }
-      }
-    }
+      },
+    )
   }
 }
 

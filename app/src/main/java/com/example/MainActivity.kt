@@ -29,12 +29,11 @@ import androidx.compose.material.icons.rounded.AutoGraph
 import androidx.compose.material.icons.rounded.Bedtime
 import androidx.compose.material.icons.rounded.Tune
 import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.NavigationBar
 import androidx.compose.material3.NavigationBarItem
-import androidx.compose.material3.NavigationBarItemDefaults
 import androidx.compose.material3.NavigationRail
 import androidx.compose.material3.NavigationRailItem
-import androidx.compose.material3.NavigationRailItemDefaults
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
@@ -63,12 +62,8 @@ import com.example.ui.screens.HomeScreen
 import com.example.ui.screens.InsightsScreen
 import com.example.ui.screens.SettingsScreen
 import com.example.ui.theme.NocturneBackground
-import com.example.ui.theme.NocturneSurface
-import com.example.ui.theme.NocturneSurfaceElevated
-import com.example.ui.theme.NocturneTextPrimary
-import com.example.ui.theme.NocturneTextSecondary
+import com.example.ui.theme.NocturneSurfaceLow
 import com.example.ui.theme.NocturneTheme
-import com.example.ui.theme.StageRemColor
 
 enum class NocturneTab(
   val label: String,
@@ -91,7 +86,7 @@ class MainActivity : ComponentActivity() {
     super.onCreate(savedInstanceState)
     enableEdgeToEdge(
       statusBarStyle = SystemBarStyle.dark(NocturneBackground.toArgb()),
-      navigationBarStyle = SystemBarStyle.dark(NocturneSurface.toArgb()),
+      navigationBarStyle = SystemBarStyle.dark(NocturneSurfaceLow.toArgb()),
     )
     setContent {
       NocturneTheme {
@@ -211,12 +206,12 @@ private fun NocturneAppShell(
     val useNavigationRail = maxWidth >= 600.dp
 
     Scaffold(
-      containerColor = NocturneBackground,
+      containerColor = MaterialTheme.colorScheme.background,
       contentWindowInsets = WindowInsets.safeDrawing,
       snackbarHost = { SnackbarHost(hostState = snackbarHostState) },
       bottomBar = {
         if (!useNavigationRail) {
-          NavigationBar(containerColor = NocturneSurface) {
+          NavigationBar(containerColor = MaterialTheme.colorScheme.surfaceContainerLow) {
             NocturneTab.entries.forEach { tab ->
               val isSelected = selectedTab == tab
               NavigationBarItem(
@@ -229,14 +224,6 @@ private fun NocturneAppShell(
                   )
                 },
                 label = { Text(tab.label) },
-                colors =
-                  NavigationBarItemDefaults.colors(
-                    selectedIconColor = StageRemColor,
-                    selectedTextColor = NocturneTextPrimary,
-                    indicatorColor = NocturneSurfaceElevated,
-                    unselectedIconColor = NocturneTextSecondary,
-                    unselectedTextColor = NocturneTextSecondary,
-                  ),
                 modifier = Modifier.testTag(tab.testTag),
               )
             }
@@ -246,7 +233,7 @@ private fun NocturneAppShell(
     ) { innerPadding ->
       Row(modifier = Modifier.fillMaxSize().padding(innerPadding)) {
         if (useNavigationRail) {
-          NavigationRail(containerColor = NocturneSurface) {
+          NavigationRail(containerColor = MaterialTheme.colorScheme.surfaceContainerLow) {
             NocturneTab.entries.forEach { tab ->
               val isSelected = selectedTab == tab
               NavigationRailItem(
@@ -259,14 +246,6 @@ private fun NocturneAppShell(
                   )
                 },
                 label = { Text(tab.label) },
-                colors =
-                  NavigationRailItemDefaults.colors(
-                    selectedIconColor = StageRemColor,
-                    selectedTextColor = NocturneTextPrimary,
-                    indicatorColor = NocturneSurfaceElevated,
-                    unselectedIconColor = NocturneTextSecondary,
-                    unselectedTextColor = NocturneTextSecondary,
-                  ),
                 modifier = Modifier.testTag(tab.testTag),
               )
             }

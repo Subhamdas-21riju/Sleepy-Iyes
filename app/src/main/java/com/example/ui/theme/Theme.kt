@@ -12,39 +12,44 @@ import androidx.compose.ui.unit.dp
 
 private val NocturneDarkColorScheme =
   darkColorScheme(
-    primary = NocturneSecondary,
-    onPrimary = NocturneBackground,
-    primaryContainer = NocturneTertiary,
-    onPrimaryContainer = NocturneTextPrimary,
-    secondary = NocturnePrimary,
-    onSecondary = NocturneBackground,
-    secondaryContainer = NocturneSurfaceElevated,
-    onSecondaryContainer = NocturneTextPrimary,
-    tertiary = StageAwakeColor,
-    onTertiary = NocturneBackground,
+    primary = NocturnePrimary,
+    onPrimary = NocturneOnPrimary,
+    primaryContainer = NocturnePrimaryContainer,
+    onPrimaryContainer = NocturneOnPrimaryContainer,
+    secondary = NocturneSecondary,
+    onSecondary = NocturneOnSecondary,
+    secondaryContainer = NocturneSecondaryContainer,
+    onSecondaryContainer = NocturneOnSecondaryContainer,
+    tertiary = NocturneTertiary,
+    onTertiary = NocturneOnTertiary,
+    tertiaryContainer = NocturneTertiaryContainer,
+    onTertiaryContainer = NocturneOnTertiaryContainer,
     background = NocturneBackground,
     onBackground = NocturneTextPrimary,
-    surface = NocturneSurface,
+    surface = NocturneBackground,
     onSurface = NocturneTextPrimary,
-    surfaceVariant = NocturneSurfaceElevated,
+    surfaceVariant = NocturneSurfaceHigh,
     onSurfaceVariant = NocturneTextSecondary,
-    surfaceContainerLowest = NocturneBackground,
-    surfaceContainerLow = NocturneBackground,
+    surfaceContainerLowest = NocturneSurfaceLowest,
+    surfaceContainerLow = NocturneSurfaceLow,
     surfaceContainer = NocturneSurface,
-    surfaceContainerHigh = NocturneSurfaceElevated,
+    surfaceContainerHigh = NocturneSurfaceHigh,
     surfaceContainerHighest = NocturneSurfaceHighest,
     outline = NocturneOutline,
-    outlineVariant = NocturneOutlineSubtle,
+    outlineVariant = NocturneOutlineVariant,
     error = NocturneError,
-    onError = NocturneBackground,
+    onError = NocturneOnError,
+    errorContainer = NocturneErrorContainer,
+    onErrorContainer = NocturneOnErrorContainer,
   )
 
 private val NocturneShapes =
   Shapes(
+    extraSmall = RoundedCornerShape(8.dp),
     small = RoundedCornerShape(12.dp),
     medium = RoundedCornerShape(20.dp),
-    large = RoundedCornerShape(28.dp),
-    extraLarge = RoundedCornerShape(32.dp),
+    large = RoundedCornerShape(24.dp),
+    extraLarge = RoundedCornerShape(28.dp),
   )
 
 @Composable
@@ -56,21 +61,15 @@ fun NocturneTheme(
   val colorScheme =
     if (dynamicColor && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
       val dynamic = dynamicDarkColorScheme(context)
-      // Preserve signature night-friendly deep slate/indigo surfaces while adopting Material You accents
+      // Adopt full Material You dynamic accents & containers while anchoring surfaces to deep night slate
       dynamic.copy(
         background = NocturneBackground,
-        onBackground = NocturneTextPrimary,
-        surface = NocturneSurface,
-        onSurface = NocturneTextPrimary,
-        surfaceVariant = NocturneSurfaceElevated,
-        onSurfaceVariant = NocturneTextSecondary,
-        surfaceContainerLowest = NocturneBackground,
-        surfaceContainerLow = NocturneBackground,
+        surface = NocturneBackground,
+        surfaceContainerLowest = NocturneSurfaceLowest,
+        surfaceContainerLow = NocturneSurfaceLow,
         surfaceContainer = NocturneSurface,
-        surfaceContainerHigh = NocturneSurfaceElevated,
+        surfaceContainerHigh = NocturneSurfaceHigh,
         surfaceContainerHighest = NocturneSurfaceHighest,
-        outline = NocturneOutline,
-        outlineVariant = NocturneOutlineSubtle,
       )
     } else {
       NocturneDarkColorScheme

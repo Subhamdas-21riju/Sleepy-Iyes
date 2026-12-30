@@ -52,9 +52,11 @@ class PermissionsRationaleActivity : ComponentActivity() {
             horizontalAlignment = Alignment.CenterHorizontally,
           ) {
             Card(
-              shape = MaterialTheme.shapes.large,
-              colors = CardDefaults.cardColors(containerColor = NocturneSurface),
-              border = BorderStroke(1.dp, NocturneOutline),
+              shape = MaterialTheme.shapes.extraLarge,
+              colors =
+                CardDefaults.cardColors(
+                  containerColor = MaterialTheme.colorScheme.surfaceContainer
+                ),
               modifier = Modifier.widthIn(max = 520.dp).fillMaxWidth(),
             ) {
               Column(

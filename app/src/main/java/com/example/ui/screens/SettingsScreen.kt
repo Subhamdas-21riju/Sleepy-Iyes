@@ -1,7 +1,6 @@
 package com.example.ui.screens
 
-import androidx.compose.foundation.BorderStroke
-import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -12,7 +11,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -28,35 +26,37 @@ import androidx.compose.material.icons.rounded.Science
 import androidx.compose.material.icons.rounded.Sensors
 import androidx.compose.material.icons.rounded.WarningAmber
 import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilledTonalButton
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
+import androidx.compose.material3.LargeTopAppBar
+import androidx.compose.material3.ListItem
+import androidx.compose.material3.ListItemDefaults
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Slider
-import androidx.compose.material3.SliderDefaults
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.dp
 import com.example.data.healthconnect.HealthConnectAvailability
 import com.example.ui.SleepUiState
-import com.example.ui.theme.NocturneBackground
-import com.example.ui.theme.NocturneOutline
-import com.example.ui.theme.NocturneSurface
-import com.example.ui.theme.NocturneSurfaceElevated
-import com.example.ui.theme.NocturneTextPrimary
-import com.example.ui.theme.NocturneTextSecondary
-import com.example.ui.theme.StageAwakeColor
-import com.example.ui.theme.StageDeepColor
-import com.example.ui.theme.StageRemColor
 import kotlin.math.roundToInt
 
+/**
+ * Pixel / Android 16 Material 3 Settings screen using LargeTopAppBar, section labels,
+ * and grouped borderless surfaceContainer Cards with Material 3 ListItems.
+ */
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun SettingsScreen(
   uiState: SleepUiState,
@@ -71,193 +71,191 @@ fun SettingsScreen(
   modifier: Modifier = Modifier,
 ) {
   val hcStatus = uiState.healthConnectStatus
+  val scrollBehavior = TopAppBarDefaults.exitUntilCollapsedScrollBehavior()
 
-  Box(
-    modifier = modifier.fillMaxSize().background(NocturneBackground),
-    contentAlignment = Alignment.TopCenter,
-  ) {
-    Column(
-      modifier =
-        Modifier
-          .widthIn(max = 600.dp)
-          .fillMaxWidth()
-          .verticalScroll(rememberScrollState())
-          .padding(horizontal = 20.dp, vertical = 16.dp),
-      verticalArrangement = Arrangement.spacedBy(16.dp),
+  Scaffold(
+    modifier = modifier.fillMaxSize().nestedScroll(scrollBehavior.nestedScrollConnection),
+    containerColor = MaterialTheme.colorScheme.background,
+    contentWindowInsets = androidx.compose.foundation.layout.WindowInsets(0, 0, 0, 0),
+    topBar = {
+      LargeTopAppBar(
+        windowInsets = androidx.compose.foundation.layout.WindowInsets(0, 0, 0, 0),
+        title = { Text("Settings") },
+        colors =
+          TopAppBarDefaults.largeTopAppBarColors(
+            containerColor = MaterialTheme.colorScheme.background,
+            scrolledContainerColor = MaterialTheme.colorScheme.surfaceContainerLow,
+          ),
+        scrollBehavior = scrollBehavior,
+      )
+    },
+  ) { innerPadding ->
+    Box(
+      modifier = Modifier.fillMaxSize().padding(innerPadding),
+      contentAlignment = Alignment.TopCenter,
     ) {
-      Column {
-        Text(
-          text = "Settings",
-          style = MaterialTheme.typography.headlineMedium,
-          color = NocturneTextPrimary,
-        )
-        Text(
-          text = "Health Connect, Sensor Calibration & Battery",
-          style = MaterialTheme.typography.bodyMedium,
-          color = NocturneTextSecondary,
-        )
-      }
-
-      // 1. Health Connect Integration Card
-      Card(
-        shape = MaterialTheme.shapes.medium,
-        colors = CardDefaults.cardColors(containerColor = NocturneSurface),
-        border = BorderStroke(1.dp, NocturneOutline),
-        modifier = Modifier.fillMaxWidth(),
+      Column(
+        modifier =
+          Modifier
+            .widthIn(max = 600.dp)
+            .fillMaxWidth()
+            .verticalScroll(rememberScrollState())
+            .padding(horizontal = 16.dp, vertical = 8.dp),
+        verticalArrangement = Arrangement.spacedBy(12.dp),
       ) {
-        Column(modifier = Modifier.padding(18.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-          Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.SpaceBetween,
-            verticalAlignment = Alignment.CenterVertically,
-          ) {
-            Row(
-              verticalAlignment = Alignment.CenterVertically,
-              horizontalArrangement = Arrangement.spacedBy(10.dp),
-            ) {
+        // Section: Health Connect
+        SettingsSectionHeader("Google Health Connect")
+        Card(
+          shape = MaterialTheme.shapes.large,
+          colors =
+            CardDefaults.cardColors(
+              containerColor = MaterialTheme.colorScheme.surfaceContainer
+            ),
+          modifier = Modifier.fillMaxWidth(),
+        ) {
+          val connected =
+            hcStatus.availability == HealthConnectAvailability.AVAILABLE &&
+              hcStatus.hasSleepPermissions
+
+          ListItem(
+            colors = ListItemDefaults.colors(containerColor = Color.Transparent),
+            leadingContent = {
               Icon(
                 imageVector = Icons.Rounded.HealthAndSafety,
                 contentDescription = null,
-                tint = StageRemColor,
+                tint = MaterialTheme.colorScheme.primary,
               )
+            },
+            headlineContent = { Text("Connection Status") },
+            supportingContent = {
               Text(
-                text = "Google Health Connect",
-                style = MaterialTheme.typography.titleLarge,
-                color = NocturneTextPrimary,
+                when {
+                  hcStatus.availability == HealthConnectAvailability.NOT_INSTALLED ->
+                    "Health Connect is not installed on this device"
+                  hcStatus.availability == HealthConnectAvailability.UPDATE_REQUIRED ->
+                    "Health Connect requires an update"
+                  connected -> "Synced · READ_SLEEP & WRITE_SLEEP granted"
+                  else -> "Grant permissions to sync sleep stages"
+                }
               )
-            }
-
-            val connected =
-              hcStatus.availability == HealthConnectAvailability.AVAILABLE &&
-                hcStatus.hasSleepPermissions
-            Surface(
-              color =
-                (if (connected) StageRemColor else StageAwakeColor).copy(alpha = 0.16f),
-              shape = RoundedCornerShape(50),
-            ) {
-              Row(
-                modifier = Modifier.padding(horizontal = 10.dp, vertical = 5.dp),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(4.dp),
+            },
+            trailingContent = {
+              Surface(
+                color =
+                  if (connected) MaterialTheme.colorScheme.secondaryContainer
+                  else MaterialTheme.colorScheme.tertiaryContainer,
+                shape = RoundedCornerShape(50),
               ) {
-                Icon(
-                  imageVector =
-                    if (connected) Icons.Rounded.CheckCircle else Icons.Rounded.WarningAmber,
-                  contentDescription = null,
-                  tint = if (connected) StageRemColor else StageAwakeColor,
-                  modifier = Modifier.size(14.dp),
-                )
-                Text(
-                  text =
-                    when {
-                      hcStatus.availability == HealthConnectAvailability.NOT_INSTALLED ->
-                        "Not Installed"
-                      hcStatus.availability == HealthConnectAvailability.UPDATE_REQUIRED ->
-                        "Update Needed"
-                      connected -> "Connected"
-                      else -> "Permissions Needed"
-                    },
-                  style = MaterialTheme.typography.labelSmall,
-                  color = if (connected) StageRemColor else StageAwakeColor,
-                )
+                Row(
+                  modifier = Modifier.padding(horizontal = 10.dp, vertical = 5.dp),
+                  verticalAlignment = Alignment.CenterVertically,
+                  horizontalArrangement = Arrangement.spacedBy(4.dp),
+                ) {
+                  Icon(
+                    imageVector =
+                      if (connected) Icons.Rounded.CheckCircle else Icons.Rounded.WarningAmber,
+                    contentDescription = null,
+                    tint =
+                      if (connected) MaterialTheme.colorScheme.onSecondaryContainer
+                      else MaterialTheme.colorScheme.onTertiaryContainer,
+                    modifier = Modifier.size(14.dp),
+                  )
+                  Text(
+                    text = if (connected) "Active" else "Setup",
+                    style = MaterialTheme.typography.labelSmall,
+                    color =
+                      if (connected) MaterialTheme.colorScheme.onSecondaryContainer
+                      else MaterialTheme.colorScheme.onTertiaryContainer,
+                  )
+                }
               }
-            }
-          }
-
-          Text(
-            text =
-              "Reads and writes SleepSessionRecord entries with Awake, Light, Deep, and REM stages across your connected wearables and apps.",
-            style = MaterialTheme.typography.bodyMedium,
-            color = NocturneTextSecondary,
+            },
           )
 
-          Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.spacedBy(10.dp),
-          ) {
-            when (hcStatus.availability) {
-              HealthConnectAvailability.AVAILABLE -> {
-                if (!hcStatus.hasSleepPermissions) {
-                  Button(
-                    onClick = onRequestHealthConnectPermissions,
-                    colors =
-                      ButtonDefaults.buttonColors(
-                        containerColor = StageRemColor,
-                        contentColor = NocturneBackground,
-                      ),
-                    modifier = Modifier.weight(1f).testTag("settings_grant_hc_button"),
-                  ) {
-                    Text("Grant Access")
-                  }
-                } else {
-                  FilledTonalButton(
-                    onClick = onQuickResync,
-                    colors =
-                      ButtonDefaults.filledTonalButtonColors(
-                        containerColor = StageDeepColor.copy(alpha = 0.35f),
-                        contentColor = NocturneTextPrimary,
-                      ),
-                    modifier = Modifier.weight(1f).testTag("quick_resync_button"),
-                  ) {
-                    Icon(
-                      imageVector = Icons.Rounded.Refresh,
-                      contentDescription = null,
-                      modifier = Modifier.size(18.dp),
-                    )
-                    Spacer(modifier = Modifier.width(6.dp))
-                    Text("Quick Re-Sync")
-                  }
-                }
+          HorizontalDivider(
+            modifier = Modifier.padding(horizontal = 16.dp),
+            color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f),
+          )
 
-                OutlinedButton(
-                  onClick = onOpenHealthConnectSettings,
-                  border = BorderStroke(1.dp, NocturneOutline),
-                  modifier = Modifier.weight(1f).testTag("open_hc_settings_button"),
-                ) {
+          when (hcStatus.availability) {
+            HealthConnectAvailability.AVAILABLE -> {
+              if (!hcStatus.hasSleepPermissions) {
+                ListItem(
+                  colors = ListItemDefaults.colors(containerColor = Color.Transparent),
+                  headlineContent = { Text("Sleep Data Permissions") },
+                  supportingContent = { Text("Allow reading & writing sleep stages") },
+                  trailingContent = {
+                    Button(
+                      onClick = onRequestHealthConnectPermissions,
+                      modifier = Modifier.testTag("settings_grant_hc_button"),
+                    ) {
+                      Text("Grant")
+                    }
+                  },
+                )
+              } else {
+                ListItem(
+                  colors = ListItemDefaults.colors(containerColor = Color.Transparent),
+                  leadingContent = {
+                    Icon(imageVector = Icons.Rounded.Refresh, contentDescription = null)
+                  },
+                  headlineContent = { Text("Quick Re-Sync") },
+                  supportingContent = { Text("Pull latest wearable and app sleep sessions") },
+                  modifier =
+                    Modifier
+                      .clickable(onClick = onQuickResync)
+                      .testTag("quick_resync_button"),
+                )
+              }
+
+              HorizontalDivider(
+                modifier = Modifier.padding(horizontal = 16.dp),
+                color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f),
+              )
+
+              ListItem(
+                colors = ListItemDefaults.colors(containerColor = Color.Transparent),
+                leadingContent = {
                   Icon(
                     imageVector = Icons.AutoMirrored.Rounded.OpenInNew,
                     contentDescription = null,
-                    modifier = Modifier.size(16.dp),
                   )
-                  Spacer(modifier = Modifier.width(6.dp))
-                  Text("Manage")
-                }
-              }
-              HealthConnectAvailability.NOT_INSTALLED,
-              HealthConnectAvailability.UPDATE_REQUIRED -> {
-                Button(
-                  onClick = onInstallOrUpdateHealthConnect,
-                  colors =
-                    ButtonDefaults.buttonColors(
-                      containerColor = StageAwakeColor,
-                      contentColor = NocturneBackground,
-                    ),
-                  modifier = Modifier.fillMaxWidth(),
-                ) {
-                  Text("Install / Update Health Connect")
-                }
-              }
+                },
+                headlineContent = { Text("Manage in Health Connect") },
+                supportingContent = { Text("Open system permissions and connected sources") },
+                modifier =
+                  Modifier
+                    .clickable(onClick = onOpenHealthConnectSettings)
+                    .testTag("open_hc_settings_button"),
+              )
+            }
+
+            HealthConnectAvailability.NOT_INSTALLED,
+            HealthConnectAvailability.UPDATE_REQUIRED -> {
+              ListItem(
+                colors = ListItemDefaults.colors(containerColor = Color.Transparent),
+                headlineContent = { Text("Install or Update Health Connect") },
+                trailingContent = {
+                  Button(onClick = onInstallOrUpdateHealthConnect) {
+                    Text("Open Play Store")
+                  }
+                },
+              )
             }
           }
         }
-      }
 
-      // 2. Sensor Fusion Sensitivity Sliders
-      Card(
-        shape = MaterialTheme.shapes.medium,
-        colors = CardDefaults.cardColors(containerColor = NocturneSurface),
-        border = BorderStroke(1.dp, NocturneOutline),
-        modifier = Modifier.fillMaxWidth(),
-      ) {
-        Column(modifier = Modifier.padding(18.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
-          Text(
-            text = "Sensor Fusion Calibration",
-            style = MaterialTheme.typography.titleLarge,
-            color = NocturneTextPrimary,
-          )
-
-          // Noise Burst Threshold Slider
-          Column {
+        // Section: Sensor Fusion Calibration
+        SettingsSectionHeader("Sensor Calibration")
+        Card(
+          shape = MaterialTheme.shapes.large,
+          colors =
+            CardDefaults.cardColors(
+              containerColor = MaterialTheme.colorScheme.surfaceContainer
+            ),
+          modifier = Modifier.fillMaxWidth(),
+        ) {
+          Column(modifier = Modifier.padding(horizontal = 16.dp, vertical = 14.dp)) {
             Row(
               modifier = Modifier.fillMaxWidth(),
               horizontalArrangement = Arrangement.SpaceBetween,
@@ -265,48 +263,44 @@ fun SettingsScreen(
             ) {
               Row(
                 verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                horizontalArrangement = Arrangement.spacedBy(10.dp),
               ) {
                 Icon(
                   imageVector = Icons.Rounded.GraphicEq,
                   contentDescription = null,
-                  tint = StageRemColor,
-                  modifier = Modifier.size(18.dp),
+                  tint = MaterialTheme.colorScheme.primary,
                 )
                 Text(
                   text = "Noise-Burst Sensitivity",
                   style = MaterialTheme.typography.titleMedium,
-                  color = NocturneTextPrimary,
                 )
               }
               Text(
                 text = "${(uiState.settings.noiseBurstSensitivity * 100).roundToInt()}%",
                 style = MaterialTheme.typography.labelMedium,
-                color = StageRemColor,
+                color = MaterialTheme.colorScheme.primary,
               )
             }
             Text(
-              text =
-                "Adjusts how strongly acoustic spikes must exceed your adaptive EMA fan/AC noise floor.",
+              text = "Threshold above your adaptive EMA ambient noise floor",
               style = MaterialTheme.typography.bodyMedium,
-              color = NocturneTextSecondary,
+              color = MaterialTheme.colorScheme.onSurfaceVariant,
+              modifier = Modifier.padding(top = 4.dp),
             )
             Slider(
               value = uiState.settings.noiseBurstSensitivity,
               onValueChange = onNoiseSensitivityChanged,
               valueRange = 0f..1f,
-              colors =
-                SliderDefaults.colors(
-                  thumbColor = StageRemColor,
-                  activeTrackColor = StageRemColor,
-                  inactiveTrackColor = NocturneSurfaceElevated,
-                ),
               modifier = Modifier.testTag("noise_sensitivity_slider"),
             )
           }
 
-          // Movement Auto-Start Sensitivity Slider
-          Column {
+          HorizontalDivider(
+            modifier = Modifier.padding(horizontal = 16.dp),
+            color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f),
+          )
+
+          Column(modifier = Modifier.padding(horizontal = 16.dp, vertical = 14.dp)) {
             Row(
               modifier = Modifier.fillMaxWidth(),
               horizontalArrangement = Arrangement.SpaceBetween,
@@ -314,159 +308,122 @@ fun SettingsScreen(
             ) {
               Row(
                 verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                horizontalArrangement = Arrangement.spacedBy(10.dp),
               ) {
                 Icon(
                   imageVector = Icons.Rounded.Sensors,
                   contentDescription = null,
-                  tint = StageDeepColor,
-                  modifier = Modifier.size(18.dp),
+                  tint = MaterialTheme.colorScheme.secondary,
                 )
                 Text(
-                  text = "Movement Auto-Start Sensitivity",
+                  text = "Movement Auto-Start",
                   style = MaterialTheme.typography.titleMedium,
-                  color = NocturneTextPrimary,
                 )
               }
               Text(
                 text = "${(uiState.settings.movementAutoStartSensitivity * 100).roundToInt()}%",
                 style = MaterialTheme.typography.labelMedium,
-                color = StageRemColor,
+                color = MaterialTheme.colorScheme.secondary,
               )
             }
             Text(
-              text =
-                "Controls stillness tolerance during the 10-minute Auto-Start window.",
+              text = "Stillness tolerance for 10-minute automatic sleep detection",
               style = MaterialTheme.typography.bodyMedium,
-              color = NocturneTextSecondary,
+              color = MaterialTheme.colorScheme.onSurfaceVariant,
+              modifier = Modifier.padding(top = 4.dp),
             )
             Slider(
               value = uiState.settings.movementAutoStartSensitivity,
               onValueChange = onMovementSensitivityChanged,
               valueRange = 0f..1f,
-              colors =
-                SliderDefaults.colors(
-                  thumbColor = StageRemColor,
-                  activeTrackColor = StageDeepColor,
-                  inactiveTrackColor = NocturneSurfaceElevated,
-                ),
               modifier = Modifier.testTag("movement_sensitivity_slider"),
             )
           }
         }
-      }
 
-      // 3. Battery Optimization Card
-      Card(
-        shape = MaterialTheme.shapes.medium,
-        colors = CardDefaults.cardColors(containerColor = NocturneSurface),
-        border =
-          BorderStroke(
-            1.dp,
-            if (uiState.isBatteryUnrestricted) NocturneOutline
-            else StageAwakeColor.copy(alpha = 0.55f),
-          ),
-        modifier = Modifier.fillMaxWidth(),
-      ) {
-        Column(modifier = Modifier.padding(18.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-          Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.SpaceBetween,
-            verticalAlignment = Alignment.CenterVertically,
-          ) {
-            Row(
-              verticalAlignment = Alignment.CenterVertically,
-              horizontalArrangement = Arrangement.spacedBy(10.dp),
-            ) {
+        // Section: Overnight Reliability & Debug
+        SettingsSectionHeader("Reliability & Testing")
+        Card(
+          shape = MaterialTheme.shapes.large,
+          colors =
+            CardDefaults.cardColors(
+              containerColor = MaterialTheme.colorScheme.surfaceContainer
+            ),
+          modifier = Modifier.fillMaxWidth(),
+        ) {
+          ListItem(
+            colors = ListItemDefaults.colors(containerColor = Color.Transparent),
+            leadingContent = {
               Icon(
                 imageVector = Icons.Rounded.BatteryChargingFull,
                 contentDescription = null,
-                tint = if (uiState.isBatteryUnrestricted) StageRemColor else StageAwakeColor,
+                tint =
+                  if (uiState.isBatteryUnrestricted) MaterialTheme.colorScheme.secondary
+                  else MaterialTheme.colorScheme.tertiary,
               )
+            },
+            headlineContent = { Text("Battery Optimization") },
+            supportingContent = {
               Text(
-                text = "Overnight Battery Mode",
-                style = MaterialTheme.typography.titleLarge,
-                color = NocturneTextPrimary,
+                if (uiState.isBatteryUnrestricted) {
+                  "Unrestricted · Overnight tracking protected"
+                } else {
+                  "Set to Unrestricted so OS keeps mic service alive overnight"
+                }
               )
-            }
-            Text(
-              text = if (uiState.isBatteryUnrestricted) "Unrestricted" else "Optimized",
-              style = MaterialTheme.typography.labelMedium,
-              color = if (uiState.isBatteryUnrestricted) StageRemColor else StageAwakeColor,
-            )
-          }
-
-          Text(
-            text =
-              if (uiState.isBatteryUnrestricted) {
-                "Battery optimization is set to Unrestricted so Android won't pause Nocturne's overnight sensor service."
-              } else {
-                "Set Battery usage to \"Unrestricted\" so Android doesn't terminate the microphone foreground service with the screen off."
-              },
-            style = MaterialTheme.typography.bodyMedium,
-            color = NocturneTextSecondary,
+            },
+            trailingContent = {
+              FilledTonalButton(
+                onClick = onOpenBatteryOptimizationSettings,
+                modifier = Modifier.testTag("battery_optimization_button"),
+              ) {
+                Text(if (uiState.isBatteryUnrestricted) "Review" else "Allow")
+              }
+            },
           )
 
-          FilledTonalButton(
-            onClick = onOpenBatteryOptimizationSettings,
-            colors =
-              ButtonDefaults.filledTonalButtonColors(
-                containerColor =
-                  (if (uiState.isBatteryUnrestricted) StageDeepColor else StageAwakeColor)
-                    .copy(alpha = 0.25f),
-                contentColor = NocturneTextPrimary,
-              ),
-            modifier = Modifier.fillMaxWidth().testTag("battery_optimization_button"),
-          ) {
-            Text(
-              if (uiState.isBatteryUnrestricted) "Review Battery Settings"
-              else "Set Battery to Unrestricted"
-            )
-          }
-        }
-      }
-
-      // 4. Developer / Verification Action Card
-      Card(
-        shape = MaterialTheme.shapes.medium,
-        colors = CardDefaults.cardColors(containerColor = NocturneSurface),
-        border = BorderStroke(1.dp, NocturneOutline),
-        modifier = Modifier.fillMaxWidth(),
-      ) {
-        Column(modifier = Modifier.padding(18.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-          Row(
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(10.dp),
-          ) {
-            Icon(
-              imageVector = Icons.Rounded.Science,
-              contentDescription = null,
-              tint = StageRemColor,
-            )
-            Text(
-              text = "Health Connect Verification",
-              style = MaterialTheme.typography.titleLarge,
-              color = NocturneTextPrimary,
-            )
-          }
-          Text(
-            text =
-              "Immediately write and reload a realistic 8-hour sleep cycle with Awake, Light, Deep, and REM stage blocks.",
-            style = MaterialTheme.typography.bodyMedium,
-            color = NocturneTextSecondary,
+          HorizontalDivider(
+            modifier = Modifier.padding(horizontal = 16.dp),
+            color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f),
           )
-          OutlinedButton(
-            onClick = onLogSampleNight,
-            enabled = !uiState.isLoggingSample,
-            border = BorderStroke(1.dp, StageRemColor.copy(alpha = 0.6f)),
-            modifier = Modifier.fillMaxWidth().testTag("settings_log_sample_night_button"),
-          ) {
-            Text("Log Sample Night", color = StageRemColor)
-          }
-        }
-      }
 
-      Spacer(modifier = Modifier.height(8.dp))
+          ListItem(
+            colors = ListItemDefaults.colors(containerColor = Color.Transparent),
+            leadingContent = {
+              Icon(
+                imageVector = Icons.Rounded.Science,
+                contentDescription = null,
+                tint = MaterialTheme.colorScheme.primary,
+              )
+            },
+            headlineContent = { Text("Log Sample Night") },
+            supportingContent = {
+              Text("Write and read a realistic 8-hour sleep cycle with Health Connect")
+            },
+            trailingContent = {
+              FilledTonalButton(
+                onClick = onLogSampleNight,
+                enabled = !uiState.isLoggingSample,
+                modifier = Modifier.testTag("settings_log_sample_night_button"),
+              ) {
+                Text("Log 8h")
+              }
+            },
+          )
+        }
+
+        Spacer(modifier = Modifier.height(12.dp))
+      }
     }
   }
+}
+
+@Composable
+private fun SettingsSectionHeader(title: String) {
+  Text(
+    text = title,
+    style = MaterialTheme.typography.labelLarge,
+    color = MaterialTheme.colorScheme.primary,
+    modifier = Modifier.padding(start = 12.dp, top = 6.dp),
+  )
 }
