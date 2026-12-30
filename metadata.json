@@ -1,0 +1,6 @@
+{
+  "name": "Nocturne",
+  "description": "Night-friendly sleep stage tracker with real-time mic and accelerometer sensor fusion and Google Health Connect sync.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
